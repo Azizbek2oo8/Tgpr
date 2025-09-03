@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Mening Mini App'im</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script
+      type="text/javascript"
+      src="https://cdn.tgads.space/assets/js/tg-ads-co-widget.min.js"
+    ></script>
+
+    <!-- Firebase -->
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+      import { getFirestore, doc, getDoc, setDoc, updateDoc, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+      // Firebase config
+      const firebaseConfig = {
+        apiKey: "AIzaSyDm5joBc7dicQrPvrmtH_v-RMhkQrIPcxY",
+        authDomain: "nexalum-1.firebaseapp.com",
+        projectId: "nexalum-1",
+        storageBucket: "nexalum-1.firebasestorage.app",
+        messagingSenderId: "418037039727",
+        appId: "1:418037039727:web:8f0d8ed7c00cdf613f039a",
+        measurementId: "G-F848CDBJ7W"
+      };
+
+      // Init Firebase
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+
+      // Telegram user ID olish (mini app ichida ishlaydi)
+      const user = window.Telegram.WebApp.initDataUnsafe?.user;
+      const userId = user ? user.id.toString() : "test-user";
+
+      // Balans yuklash
+      async function loadBalance() {
+        const userRef = doc(db, "users", userId);
+        const snap = await getDoc(userRef);
+        if (snap.exists()) {
+          document.getElementById("balans").innerText = "Balans: " + snap.data().points;
+        } else {
+          await setDoc(userRef, { points: 0 });
+          document.getElementById("balans").innerText = "Balans: 0";
+        }
+      }
+
+      // Ball qo‘shish
+      async function addPoint() {
+        const userRef = doc(db, "users", userId);
+        await updateDoc(userRef, { points: increment(1) }).catch(async () => {
+          await setDoc(userRef, { points: 1 });
+        });
+        loadBalance();
+      }
+
+      window.addEventListener("DOMContentLoaded", async () => {
+        await loadBalance();
+
+        // Reklama sozlash
+        const adexiumAds = new AdexiumWidget({
+          wid: "2cfcb775-b0ce-42b1-b28f-ce29509bc0f9",
+          adFormat: "interstitial"
+        });
+
+        const reklamaTugmasi = document.getElementById("reklamaButton");
+        reklamaTugmasi.onclick = () => {
+          adexiumAds.requestAd("interstitial");
+        };
+
+        adexiumAds.on("adReceived", (ad) => {
+          adexiumAds.displayAd(ad);
+        });
+
+        adexiumAds.on("adDisplayed", () => {
+          console.log("Reklama ko‘rsatildi ✅");
+        });
+
+        adexiumAds.on("adClosed", () => {
+          console.log("Reklama yopildi ✅ Ball qo‘shildi");
+          addPoint(); // reklama yopilganda ball qo‘shiladi
+        });
+
+        adexiumAds.on("noAdFound", () => {
+          alert("Hozircha reklama yo‘q ❌");
+        });
+      });
+    </script>
+
+    <style>
+      body {
+        margin: 0;
+        font-family: sans-serif;
+        height: 100vh;
+        overflow: hidden;
+        background: #000;
+      }
+      /* Balans chap burchak */
+      #balans {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        color: white;
+        font-size: 18px;
+        font-weight: bold;
+      }
+      /* Almashtirish tugmasi o‘ng burchak */
+      #almashtirish {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        padding: 8px 15px;
+        background: #ff9800;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      /* Reklama tugmasi */
+      #reklamaButton {
+        position: absolute;
+        bottom: 40px;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 15px 30px;
+        font-size: 18px;
+        border: none;
+        border-radius: 8px;
+        background-color: #007bff;
+        color: white;
+        cursor: pointer;
+      }
+
+      /* Pufakcha animatsiya */
+      .bubble {
+        position: absolute;
+        bottom: -100px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 50%;
+        animation: rise 10s infinite ease-in;
+      }
+      @keyframes rise {
+        0% { transform: translateY(0) scale(1); opacity: 1; }
+        100% { transform: translateY(-110vh) scale(1.5); opacity: 0; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="balans">Balans: 0</div>
+    <button id="almashtirish" onclick="location.href='almashtirish.html'">Almashtirish</button>
+    <button id="reklamaButton">Reklamani Ko‘rish</button>
+
+    <!-- Pufakchalar yaratish -->
+    <script>
+      for (let i = 0; i < 20; i++) {
+        let bubble = document.createElement("div");
+        bubble.classList.add("bubble");
+        let size = Math.random() * 40 + 10;
+        bubble.style.width = size + "px";
+        bubble.style.height = size + "px";
+        bubble.style.left = Math.random() * 100 + "vw";
+        bubble.style.animationDuration = (Math.random() * 5 + 5) + "s";
+        document.body.appendChild(bubble);
+      }
+    </script>
+  </body>
+  </html>
