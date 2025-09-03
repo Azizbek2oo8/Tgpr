@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Almashtirish</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+    <!-- Firebase -->
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+      import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+      // Firebase config
+      const firebaseConfig = {
+        apiKey: "AIzaSyDm5joBc7dicQrPvrmtH_v-RMhkQrIPcxY",
+        authDomain: "nexalum-1.firebaseapp.com",
+        projectId: "nexalum-1",
+        storageBucket: "nexalum-1.firebasestorage.app",
+        messagingSenderId: "418037039727",
+        appId: "1:418037039727:web:8f0d8ed7c00cdf613f039a",
+        measurementId: "G-F848CDBJ7W"
+      };
+
+      // Init Firebase
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+
+      window.addEventListener("DOMContentLoaded", () => {
+        const tasdiqlashBtn = document.getElementById("tasdiqlash");
+        tasdiqlashBtn.onclick = async () => {
+          const telegramId = document.getElementById("telegramId").value.trim();
+          if (!telegramId) {
+            alert("Iltimos, Telegram ID kiriting!");
+            return;
+          }
+
+          const user = window.Telegram.WebApp.initDataUnsafe?.user;
+          const senderId = user ? user.id : "noma’lum foydalanuvchi";
+
+          try {
+            await addDoc(collection(db, "requests"), {
+              senderId: senderId,
+              telegramId: telegramId,
+              offer: "4500 ball = 1 oylik Premium",
+              status: "kutilmoqda",
+              createdAt: serverTimestamp()
+            });
+            alert("So‘rovingiz yuborildi ✅ Admin uni ko‘rib chiqadi.");
+            document.getElementById("telegramId").value = "";
+          } catch (e) {
+            alert("Xatolik yuz berdi ❌");
+            console.error(e);
+          }
+        };
+      });
+    </script>
+
+    <style>
+      body {
+        margin: 0;
+        font-family: sans-serif;
+        height: 100vh;
+        overflow: hidden;
+        background: #000;
+        color: white;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+      h2 {
+        margin-bottom: 10px;
+        color: #ff4444;
+      }
+      img {
+        width: 120px;
+        margin-bottom: 20px;
+      }
+      #premiumInfo {
+        margin-bottom: 20px;
+        font-size: 18px;
+      }
+      #telegramId {
+        padding: 10px;
+        font-size: 16px;
+        width: 250px;
+        margin-bottom: 15px;
+        border-radius: 6px;
+        border: none;
+      }
+      button {
+        padding: 12px 20px;
+        font-size: 16px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        background: #ff4444;
+        color: white;
+      }
+
+      /* Qizil pufakchalar */
+      .bubble {
+        position: absolute;
+        bottom: -100px;
+        background: rgba(255, 0, 0, 0.25);
+        border-radius: 50%;
+        animation: rise 10s infinite ease-in;
+      }
+      @keyframes rise {
+        0% { transform: translateY(0) scale(1); opacity: 1; }
+        100% { transform: translateY(-110vh) scale(1.5); opacity: 0; }
+      }
+    </style>
+  </head>
+  <body>
+    <h2>4500 ball = 1 oylik Telegram Premium</h2>
+    <img src="https://telegram.org/img/t_logo.png" alt="Premium" />
+
+    <div id="premiumInfo">Telegram ID'ingizni kiriting:</div>
+    <input type="text" id="telegramId" placeholder="@username yoki ID" />
+    <button id="tasdiqlash">Tasdiqlash</button>
+
+    <!-- Qizil pufakchalar -->
+    <script>
+      for (let i = 0; i < 20; i++) {
+        let bubble = document.createElement("div");
+        bubble.classList.add("bubble");
+        let size = Math.random() * 40 + 10;
+        bubble.style.width = size + "px";
+        bubble.style.height = size + "px";
+        bubble.style.left = Math.random() * 100 + "vw";
+        bubble.style.animationDuration = (Math.random() * 5 + 5) + "s";
+        document.body.appendChild(bubble);
+      }
+    </script>
+  </body>
+</html>
